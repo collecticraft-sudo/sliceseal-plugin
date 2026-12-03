@@ -115,16 +115,16 @@ function check(file) {
 
 const file = process.argv[2];
 if (!file) {
-  console.error('Uso: node controlla_mesh.js <modello.stl>');
+  console.error('Usage: node controlla_mesh.js <model.stl>');
   process.exit(1);
 }
 const r = check(file);
 if (r.found === 0) {
-  console.log(`Mesh OK: nessuna auto-intersezione (${r.n} triangoli).`);
+  console.log(`Mesh OK: no self-intersections (${r.n} triangles).`);
 } else {
-  console.log(`ATTENZIONE: ${r.found} coppie di triangoli si auto-intersecano (${r.n} triangoli).`);
-  console.log(`Vicino a (mm): ${r.examples.join(' | ')}`);
-  console.log("L'export STL di PrusaSlicer fallira' su questo modello (esporta solo il modello, SENZA firma).");
-  console.log("Per l'STL firmato trascina il progetto .3mf sull'icona SliceSeal: non ha questo limite.");
+  console.log(`WARNING: ${r.found} pairs of triangles intersect (${r.n} triangles).`);
+  console.log(`Near (mm): ${r.examples.join(' | ')}`);
+  console.log("The PrusaSlicer STL export will fail on this model: it exports the model WITHOUT the message.");
+  console.log("To get the STL with the message, drop the .3mf project on the SliceSeal icon.");
   process.exitCode = 3;
 }

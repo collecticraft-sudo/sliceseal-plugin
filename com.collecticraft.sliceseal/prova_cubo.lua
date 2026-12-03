@@ -1,13 +1,13 @@
 info = {
     id = "prova_cubo",
     type = "project.plugin",
-    title = "SliceSeal - Prova su cubo",
-    menu = "SliceSeal/Prova su cubo",
+    title = "SliceSeal - Test on a cube",
+    menu = "SliceSeal/Test on a cube",
     params = {
-        { name = "text",        label = "Testo (| = nuova riga)",  type = "string", default = "by Your Name" },
-        { name = "logo",        label = "Logo (auto = il tuo logo, vuoto = nessuno)", type = "string", default = "auto" },
-        { name = "logo_width",  label = "Larghezza logo [mm]",     type = "float",  default = 40 },
-        { name = "line_height", label = "Altezza carattere [mm]",  type = "float",  default = 8 },
+        { name = "text",        label = "Message (| = new line)",  type = "string", default = "by Your Name" },
+        { name = "logo",        label = "Logo (auto = yours, empty = none)", type = "string", default = "auto" },
+        { name = "logo_width",  label = "Logo width [mm]",     type = "float",  default = 40 },
+        { name = "line_height", label = "Letter height [mm]",  type = "float",  default = 8 },
     }
 }
 
@@ -21,9 +21,9 @@ local function test_cube(opts)
     -- make_cube va da (0,0,0) a (SIZE_XY, SIZE_XY, SIZE_Z)
     local volumes = tn.build {
         text = opts.text,
-        line_height = tn.number(opts.line_height, "Altezza carattere", 1),
+        line_height = tn.number(opts.line_height, "Letter height", 1),
         logo = opts.logo,
-        logo_width = tn.number(opts.logo_width, "Larghezza logo", 5),
+        logo_width = tn.number(opts.logo_width, "Logo width", 5),
         center = { x = SIZE_XY / 2, y = SIZE_XY / 2 },
         band_min = tn.WALL,
         band_max = SIZE_Z - tn.WALL,

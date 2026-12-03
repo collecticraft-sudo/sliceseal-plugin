@@ -49,7 +49,7 @@ function objToTriangles(file) {
       }
     }
   }
-  if (tris.length === 0) throw new Error("L'OBJ non contiene triangoli");
+  if (tris.length === 0) throw new Error("The OBJ has no triangles");
   return tris;
 }
 
@@ -58,7 +58,7 @@ function objToTriangles(file) {
 function modelFrom3mf(file) {
   const { loadProject, applyTransform } = require('./esporta_firmato');
   const objects = loadProject(file).filter(o => o.positives.length > 0);
-  if (objects.length === 0) throw new Error('Nel progetto non c\'e\' nessun modello');
+  if (objects.length === 0) throw new Error('There is no model in this project');
   const size = o => o.positives.reduce((n, t) => n + t.length, 0);
   objects.sort((a, b) => size(b) - size(a));
   const obj = objects[0];
@@ -80,7 +80,7 @@ function modelFrom3mf(file) {
 
 function safeBase(name) {
   return name.normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^A-Za-z0-9 ._-]+/g, '_').replace(/\s+/g, ' ').trim() || 'modello';
+    .replace(/[^A-Za-z0-9 ._-]+/g, '_').replace(/\s+/g, ' ').trim() || 'model';
 }
 
 function writeLua(file, text) {
@@ -106,7 +106,7 @@ function main() {
     else files.push(args[i]);
   }
   if (files.length === 0) {
-    console.error('Uso: node aggiungi_modello.js [--installato <cartella plugin>] <modello.stl|.obj|.3mf> [...]');
+    console.error('Usage: node aggiungi_modello.js [--installato <plugin folder>] <model.stl|.obj|.3mf> [...]');
     process.exit(1);
   }
   const repoModels = path.resolve(__dirname, '..', 'com.collecticraft.sliceseal', 'modelli');
@@ -129,11 +129,11 @@ function main() {
       } else if (ext === '.3mf') {
         const { tris, others } = modelFrom3mf(file);
         writeBinaryStl(target, tris);
-        if (others > 0) console.log(`Nel progetto ci sono ${others + 1} oggetti: uso il piu' grande.`);
+        if (others > 0) console.log(`The project has ${others + 1} objects: using the biggest one.`);
       } else {
-        throw new Error('formato non supportato (usa .stl, .obj o un progetto .3mf)');
+        throw new Error('format not supported (use .stl, .obj or a .3mf project)');
       }
-      console.log(`Modello: ${base}.stl`);
+      console.log(`Model: ${base}.stl`);
       execFileSync(process.execPath, [path.join(__dirname, 'profilo_stl.js'), target], { stdio: 'inherit' });
       try {
         execFileSync(process.execPath, [path.join(__dirname, 'controlla_mesh.js'), target], { stdio: 'inherit' });
@@ -146,12 +146,12 @@ function main() {
       }
       active = `${base}.stl`;
     } catch (e) {
-      console.error(`ERRORE con ${path.basename(file)}: ${e.message}`);
+      console.error(`ERROR with ${path.basename(file)}: ${e.message}`);
       failed = true;
     }
   }
   for (const d of destinations) updateIndex(d, active);
-  if (active) console.log(`ATTIVO: ${active}`);
+  if (active) console.log(`ACTIVE: ${active}`);
   if (failed) process.exitCode = 1;
 }
 

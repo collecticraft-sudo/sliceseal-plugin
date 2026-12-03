@@ -3,7 +3,7 @@
 	"name": "SliceSeal",
 	"license": "GPL-3.0-or-later",
 	"min_slicer_version": "3.0.0",
-	"version": "2.4.0",
+	"version": "2.5.0",
 	"author": "collecticraft",
 	"description": "Hides a message and a logo inside a 3D model. You only see them in the slice preview.",
 	"required_apis": {

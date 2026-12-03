@@ -1,5 +1,5 @@
 // Esegue un comando del plugin con una API PrusaSlicer simulata (Fengari = Lua in JS).
-// Uso: node test.js <cubo|cilindro|cuore> ["param=valore;param=valore"]
+// Usage: node test.js <cubo|cilindro|cuore> ["param=valore;param=valore"]
 // Prima volta: npm install (in questa cartella)
 const path = require('path');
 const {lua, lauxlib, lualib, to_luastring} = require('fengari');

@@ -1,19 +1,19 @@
 ﻿<#
 .SYNOPSIS
-    Installa (o aggiorna) il plugin SliceSeal in PrusaSlicer 3.
+    Installs (or updates) the SliceSeal plugin in PrusaSlicer 3.
 
 .DESCRIPTION
-    Copia la cartella com.collecticraft.sliceseal nella cartella dei plugin utente di PrusaSlicer
-    (<cartella dati>\lua). Di default usa la cartella dati di PrusaSlicer 3 alpha:
-    %APPDATA%\PrusaSlicer3-dev. Se avvii PrusaSlicer con --datadir, passa la stessa cartella.
+    Copies the com.collecticraft.sliceseal folder into the PrusaSlicer user plugins folder
+    (<data folder>\lua). By default it uses the data folder of PrusaSlicer 3 alpha:
+    %APPDATA%\PrusaSlicer3-dev. If you start PrusaSlicer with --datadir, pass the same folder.
 
-    Crea anche l'icona "SliceSeal - trascina qui" sul desktop e la voce "SliceSeal" nel menu "Invia a".
+    It also creates the "SliceSeal - drop here" icon on the desktop and the "SliceSeal" entry in "Send to".
 
 .PARAMETER DataDir
-    Cartella dati di PrusaSlicer (quella che contiene "lua"). Facoltativa.
+    PrusaSlicer data folder (the one that contains "lua"). Optional.
 
 .PARAMETER NoShortcuts
-    Non creare l'icona sul desktop e la voce "Invia a".
+    Do not create the desktop icon and the "Send to" entry.
 
 .EXAMPLE
     .\scripts\installa.ps1
@@ -29,15 +29,15 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'comune.ps1')
 
 if (-not (Test-Path (Join-Path $script:BundleDir 'manifest.json'))) {
-    throw "Non trovo il plugin in $($script:BundleDir)"
+    throw "Plugin not found in $($script:BundleDir)"
 }
 
 $explicit = [bool]$DataDir
 $DataDir = Get-SliceSealDataDir $DataDir
 if (-not $explicit -and -not (Test-Path $DataDir)) {
-    Write-Host "Nessuna cartella dati di PrusaSlicer 3 trovata: uso $DataDir" -ForegroundColor Yellow
-    Write-Host "Se i comandi non compaiono, in PrusaSlicer apri Plugins > Show User Plugins Folder" -ForegroundColor Yellow
-    Write-Host "e rilancia: .\installa.cmd '<cartella che contiene lua>'" -ForegroundColor Yellow
+    Write-Host "No PrusaSlicer 3 data folder found: using $DataDir" -ForegroundColor Yellow
+    Write-Host "If the commands do not show up, open Plugins > Show User Plugins Folder in PrusaSlicer" -ForegroundColor Yellow
+    Write-Host "and run: .\install.cmd '<folder that contains lua>'" -ForegroundColor Yellow
 }
 
 $pluginsDir = Join-Path $DataDir 'lua'
@@ -75,16 +75,16 @@ if (Test-Path -LiteralPath $backup) {
     Remove-Item -LiteralPath $backup -Recurse -Force
 }
 if (Test-Path -LiteralPath (Join-Path $target 'com.collecticraft.sliceseal')) {
-    throw "Installazione non riuscita: copia annidata del plugin in $target"
+    throw "Installation failed: nested copy of the plugin in $target"
 }
 @{ DataDir = $DataDir } | ConvertTo-Json | Set-Content -Encoding UTF8 $script:InstallRecord
 
 $version = (Get-Content (Join-Path $script:BundleDir 'manifest.json') -Raw | ConvertFrom-Json).version
 Write-Host ''
-Write-Host "SliceSeal $version installato in:" -ForegroundColor Green
+Write-Host "SliceSeal $version installed in:" -ForegroundColor Green
 Write-Host "  $target"
 if ($preserved -gt 0) {
-    Write-Host "  (mantenuti $preserved file tuoi: modelli e loghi gia' installati)" -ForegroundColor DarkGray
+    Write-Host "  (kept $preserved of your files: models and logos already installed)" -ForegroundColor DarkGray
 }
 
 if (-not $NoShortcuts) {
@@ -92,13 +92,8 @@ if (-not $NoShortcuts) {
     $powershell = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
     $dropScript = Join-Path $PSScriptRoot 'trascina.ps1'
     $icon = Join-Path $PSScriptRoot 'sliceseal.ico'
-    # icone delle versioni precedenti (sostituite dall'icona unica)
-    foreach ($old in (Join-Path ([Environment]::GetFolderPath('Desktop')) 'SliceSeal - trascina qui il tuo logo.lnk'),
-                     (Join-Path ([Environment]::GetFolderPath('SendTo')) 'SliceSeal - usa come logo.lnk')) {
-        if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Force }
-    }
     $places = @(
-        @{ Dir = [Environment]::GetFolderPath('Desktop'); Name = 'SliceSeal - trascina qui.lnk' },
+        @{ Dir = [Environment]::GetFolderPath('Desktop'); Name = 'SliceSeal - drop here.lnk' },
         @{ Dir = [Environment]::GetFolderPath('SendTo');  Name = 'SliceSeal.lnk' }
     )
     foreach ($p in $places) {
@@ -108,13 +103,13 @@ if (-not $NoShortcuts) {
         $lnk.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$dropScript`""
         $lnk.WorkingDirectory = $script:RepoRoot
         $lnk.IconLocation = "$icon,0"
-        $lnk.Description = 'SliceSeal: trascina qui logo (.svg), modello (.stl/.obj) o progetto PrusaSlicer (.3mf)'
+        $lnk.Description = 'SliceSeal: drop a logo (.svg), a model (.stl/.obj) or a PrusaSlicer project (.3mf) here'
         $lnk.Save()
     }
     Write-Host ''
-    Write-Host 'Icona creata sul desktop: "SliceSeal - trascina qui" (logo, modello o progetto)' -ForegroundColor Green
-    Write-Host 'e nel menu clic destro > Invia a > "SliceSeal".'
+    Write-Host 'Icon created on your desktop: "SliceSeal - drop here" (logo, model or project)' -ForegroundColor Green
+    Write-Host 'and in the right-click menu > Send to > "SliceSeal".'
 }
 
 Write-Host ''
-Write-Host 'In PrusaSlicer: Plugins > Rescan Plugins, poi Plugins > SliceSeal.'
+Write-Host 'In PrusaSlicer: Plugins > Rescan Plugins, then Plugins > SliceSeal.'

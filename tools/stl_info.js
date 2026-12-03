@@ -31,5 +31,5 @@ if (require.main === module) {
     const [ax, ay, az, bx, by, bz, cx, cy, cz] = tris.slice(t, t + 9);
     vol += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
   }
-  console.log({ binary, triangoli: tris.length / 9, min, max, size: max.map((m, i) => +(m - min[i]).toFixed(3)), bordi_aperti: open, bordi_non_manifold: nonman, volume_mm3: +vol.toFixed(1) });
+  console.log({ binary, triangles: tris.length / 9, min, max, size: max.map((m, i) => +(m - min[i]).toFixed(3)), open_edges: open, non_manifold_edges: nonman, volume_mm3: +vol.toFixed(1) });
 }

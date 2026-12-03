@@ -19,12 +19,12 @@ function readZip(file) {
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
     if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
   }
-  if (eocd < 0) throw new Error('Il file non e\' un .3mf valido (ZIP non riconosciuto)');
+  if (eocd < 0) throw new Error('This is not a valid .3mf file (ZIP not recognized)');
   const count = buf.readUInt16LE(eocd + 10);
   let p = buf.readUInt32LE(eocd + 16);
   const entries = {};
   for (let n = 0; n < count; n++) {
-    if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error('ZIP danneggiato');
+    if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error('Damaged ZIP');
     const method = buf.readUInt16LE(p + 10);
     const csize = buf.readUInt32LE(p + 20);
     const nameLen = buf.readUInt16LE(p + 28), extraLen = buf.readUInt16LE(p + 30), commentLen = buf.readUInt16LE(p + 32);
@@ -35,7 +35,7 @@ function readZip(file) {
       const data = buf.subarray(start, start + csize);
       if (method === 0) return data;
       if (method === 8) return zlib.inflateRawSync(data);
-      throw new Error(`Compressione ZIP non supportata (${method})`);
+      throw new Error(`ZIP compression not supported (${method})`);
     };
     p += 46 + nameLen + extraLen + commentLen;
   }
@@ -52,7 +52,7 @@ function attr(tag, name) {
 function parseTransform(s) {
   if (!s) return [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
   const v = s.trim().split(/\s+/).map(Number);
-  if (v.length !== 12 || v.some(Number.isNaN)) throw new Error('Trasformazione 3MF non valida: ' + s);
+  if (v.length !== 12 || v.some(Number.isNaN)) throw new Error('Invalid 3MF transform: ' + s);
   return v;
 }
 function applyTransform(m, x, y, z) {
@@ -98,7 +98,7 @@ function volumeTriangles(model, volumeId, transform) {
   const out = [];
   const pushMesh = (meshId, t) => {
     const mesh = model.meshes.get(meshId);
-    if (!mesh) throw new Error('Mesh 3MF mancante: ' + meshId);
+    if (!mesh) throw new Error('Missing 3MF mesh: ' + meshId);
     for (let i = 0; i < mesh.length; i += 3) out.push(...applyTransform(t, mesh[i], mesh[i + 1], mesh[i + 2]));
   };
   if (model.meshes.has(volumeId)) {
@@ -169,7 +169,7 @@ function mergeStacks(negatives) {
     // le copie devono formare una colonna continua (ognuna tocca o si sovrappone alla successiva)
     const sorted = ranges.slice().sort((a, b) => a[0] - b[0]);
     for (let i = 1; i < sorted.length; i++) {
-      if (sorted[i][0] > sorted[i - 1][1] + 1e-3) throw new Error('Copie del testo non contigue: progetto non generato da SliceSeal?');
+      if (sorted[i][0] > sorted[i - 1][1] + 1e-3) throw new Error('The copies of the text do not touch: was this project made with SliceSeal?');
     }
     const base = Float64Array.from(list[0]);
     const [blo, bhi] = ranges[0];
@@ -209,7 +209,7 @@ function loadProject(input) {
   const modelEntry = Object.keys(zip).find(n => /^3D\/.*\.model$/i.test(n));
   const projectEntry = Object.keys(zip).find(n => /PrusaSlicer\d*_project\.json$/i.test(n));
   if (!modelEntry || !projectEntry) {
-    throw new Error('Progetto non riconosciuto: salvalo da PrusaSlicer 3 (File > Save project)');
+    throw new Error('Project not recognized: save it from PrusaSlicer 3 (File > Save project)');
   }
   const model = parseModel(zip[modelEntry]().toString('utf8'));
   const project = JSON.parse(zip[projectEntry]().toString('utf8'));
@@ -240,20 +240,20 @@ function isSigned(obj) {
 function exportSigned(input, outDir) {
   const objects = loadProject(input).filter(isSigned);
   if (objects.length === 0) {
-    throw new Error("Nel progetto non c'e' nessun oggetto firmato (volumi negativi): usa prima Plugins > SliceSeal > Firma modello STL");
+    throw new Error("There is no message in this project: use Plugins > SliceSeal > Hide a message in your model first");
   }
   const dir = outDir || path.dirname(input);
   const baseName = path.basename(input, path.extname(input));
   return objects.map((obj, i) => {
     const cavities = mergeStacks(obj.negatives);
-    const out = path.join(dir, `${baseName}${objects.length > 1 ? `_${i + 1}` : ''}_firmato.stl`);
+    const out = path.join(dir, `${baseName}${objects.length > 1 ? `_${i + 1}` : ''}_signed.stl`);
     const parts = [
       ...obj.positives.map(tris => ({ tris, flip: false })),
       ...cavities.map(tris => ({ tris, flip: true })),
     ];
     const n = writeStl(out, parts);
-    console.log(`Scritto: ${out}`);
-    console.log(`  ${obj.positives.length} parte/i del modello + ${cavities.length} cavita' della firma (${obj.negatives.length} volumi negativi), ${n} triangoli`);
+    console.log(`Written: ${out}`);
+    console.log(`  ${obj.positives.length} model part(s) + ${cavities.length} message pockets (${obj.negatives.length} negative volumes), ${n} triangles`);
     // resoconto per elemento: misura reale e altezza dalla base del modello
     const base = Math.min(...obj.positives.map(t => zRange(t)[0]));
     const bbox = tris => {
@@ -262,8 +262,8 @@ function exportSigned(input, outDir) {
       return { lo, hi };
     };
     cavities.map(bbox).sort((a, b) => b.lo[2] - a.lo[2]).forEach((b, k) => {
-      console.log(`  ELEMENTO ${k + 1}: ${(b.hi[0] - b.lo[0]).toFixed(1)} x ${(b.hi[1] - b.lo[1]).toFixed(1)} mm, ` +
-        `a ${(b.lo[2] - base).toFixed(1)}-${(b.hi[2] - base).toFixed(1)} mm di altezza`);
+      console.log(`  ITEM ${k + 1}: ${(b.hi[0] - b.lo[0]).toFixed(1)} x ${(b.hi[1] - b.lo[1]).toFixed(1)} mm, ` +
+        `at ${(b.lo[2] - base).toFixed(1)}-${(b.hi[2] - base).toFixed(1)} mm from the base`);
     });
     return out;
   });
@@ -274,13 +274,13 @@ module.exports = { readZip, loadProject, isSigned, exportSigned, writeStl, apply
 if (require.main === module) {
   const [input, outDirArg] = process.argv.slice(2);
   if (!input || !/\.3mf$/i.test(input)) {
-    console.error('Uso: node esporta_firmato.js <progetto.3mf> [cartella_output]');
+    console.error('Usage: node esporta_firmato.js <project.3mf> [output_folder]');
     process.exit(1);
   }
   try {
     exportSigned(input, outDirArg);
   } catch (e) {
-    console.error('ERRORE: ' + e.message);
+    console.error('ERROR: ' + e.message);
     process.exitCode = 1;
   }
 }

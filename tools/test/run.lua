@@ -8,7 +8,7 @@ for k, v in string.gmatch(OVERRIDES or "", "([%w_]+)=([^;]*)") do
 end
 LAST = nil
 local ok, err = pcall(execute, opts)
-if not ok then print("ERRORE: " .. tostring(err)); return end
-if LAST == nil then print(CMD .. ": nessun oggetto aggiunto")
-elseif LAST.other_volumes == nil then print(CMD .. ": aggiunto OGGETTO DI ERRORE (scritta sul piano)")
-else print(CMD .. ": " .. #LAST.other_volumes .. " volumi negativi") end
+if not ok then print("ERROR: " .. tostring(err)); return end
+if LAST == nil then print(CMD .. ": no object added")
+elseif LAST.other_volumes == nil then print(CMD .. ": added an ERROR OBJECT (text on the bed)")
+else print(CMD .. ": " .. #LAST.other_volumes .. " negative volumes") end

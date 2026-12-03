@@ -25,7 +25,7 @@ for (let h = 35; h <= 150; h += 5) HEIGHTS.push(h);
 function main() {
   const file = process.argv[2];
   if (!file) {
-    console.error('Uso: node profilo_stl.js <modello.stl>');
+    console.error('Usage: node profilo_stl.js <model.stl>');
     process.exit(1);
   }
   const { tris } = readStl(file);
@@ -186,9 +186,9 @@ function main() {
   ].join('\n');
   fs.writeFileSync(out, lua);
   const usable = widths.filter(r => r[0] > 0).length;
-  console.log(`${out}: ${nRows} quote x ${HEIGHTS.length} altezze, ${usable} quote utilizzabili (griglia ${cell} mm)`);
+  console.log(`${out}: ${nRows} levels x ${HEIGHTS.length} heights, ${usable} usable levels (grid ${cell} mm)`);
   if (usable === 0) {
-    console.log('ATTENZIONE: il modello non ha spazio per una firma con 3 mm di parete (troppo sottile o cavo).');
+    console.log('WARNING: there is no room for a message with a 3 mm wall (the model is too thin or hollow).');
   }
 }
 

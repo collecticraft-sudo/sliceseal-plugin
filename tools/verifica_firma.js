@@ -127,31 +127,31 @@ function minWall(a, maxSearch = 10) {
 
 const [signed, original] = process.argv.slice(2);
 if (!signed) {
-  console.error('Uso: node verifica_firma.js <modello_firmato.stl> [<modello_originale.stl>]');
+  console.error('Usage: node verifica_firma.js <signed_model.stl> [<original_model.stl>]');
   process.exit(1);
 }
 const a = analyze(signed);
 const outer = a.shells[0];
 const cavities = a.shells.slice(1).filter(s => s.vol < 0);
 console.log(`File: ${signed}`);
-console.log(`Triangoli: ${a.triangles}, gusci: ${a.shells.length}, volume netto: ${a.volume.toFixed(1)} mm3`);
-console.log(`Ingombro: ${outer.max.map((m, i) => (m - outer.min[i]).toFixed(1)).join(' x ')} mm`);
+console.log(`Triangles: ${a.triangles}, shells: ${a.shells.length}, net volume: ${a.volume.toFixed(1)} mm3`);
+console.log(`Size: ${outer.max.map((m, i) => (m - outer.min[i]).toFixed(1)).join(' x ')} mm`);
 if (cavities.length === 0) {
-  console.log('RISULTATO: NESSUNA CAVITA\' INTERNA -> la firma NON e\' presente nel file.');
+  console.log('RESULT: NO MESSAGE, there are no pockets inside this file.');
   process.exitCode = 2;
 } else {
   const cavVol = cavities.reduce((acc, s) => acc - s.vol, 0);
   const zs = cavities.map(s => [s.min[2], s.max[2]]);
   const zMin = Math.min(...zs.map(z => z[0])), zMax = Math.max(...zs.map(z => z[1]));
-  console.log(`RISULTATO: FIRMA PRESENTE -> ${cavities.length} cavita' interne, ${cavVol.toFixed(1)} mm3 scavati, tra Z ${zMin.toFixed(1)} e ${zMax.toFixed(1)} mm (dalla base del file).`);
+  console.log(`RESULT: MESSAGE FOUND, ${cavities.length} pockets inside, ${cavVol.toFixed(1)} mm3 carved, between Z ${zMin.toFixed(1)} and ${zMax.toFixed(1)} mm.`);
   const wall = minWall(a);
   if (wall === Infinity) {
-    console.log('Parete minima: oltre 10 mm.');
+    console.log('Minimum wall: more than 10 mm.');
   } else {
-    console.log(`Parete minima tra firma e superficie: ${wall.toFixed(2)} mm${wall < 1 ? '  ATTENZIONE: la firma e\' quasi in superficie' : ''}`);
+    console.log(`Minimum wall between message and surface: ${wall.toFixed(2)} mm${wall < 1 ? '  WARNING: the message is almost at the surface' : ''}`);
   }
 }
 if (original) {
   const b = analyze(original);
-  console.log(`Originale: volume ${b.volume.toFixed(1)} mm3 -> differenza ${(b.volume - a.volume).toFixed(1)} mm3`);
+  console.log(`Original: volume ${b.volume.toFixed(1)} mm3, difference ${(b.volume - a.volume).toFixed(1)} mm3`);
 }

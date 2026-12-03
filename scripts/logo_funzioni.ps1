@@ -31,21 +31,21 @@ function Get-Attr([string]$Tag, [string]$Name) {
 }
 
 function Install-Logo([string]$Path) {
-    if (-not (Test-Path -LiteralPath $Path)) { throw "File non trovato: $Path" }
+    if (-not (Test-Path -LiteralPath $Path)) { throw "File not found: $Path" }
     if ([IO.Path]::GetExtension($Path).ToLowerInvariant() -ne '.svg') {
-        throw "'$([IO.Path]::GetFileName($Path))' non e' un file SVG.`nEsporta il logo come SVG (forme piene) e riprova."
+        throw "'$([IO.Path]::GetFileName($Path))' is not an SVG file.`nExport the logo as SVG (filled shapes) and try again."
     }
     $svg = [IO.File]::ReadAllText($Path)
 
     if (-not [regex]::IsMatch($svg, '<(path|rect|circle|ellipse|polygon|polyline)\b', 'IgnoreCase')) {
         if ([regex]::IsMatch($svg, '<image\b', 'IgnoreCase')) {
-            throw "Questo SVG contiene solo un'immagine (PNG/JPG) incorporata, non forme vettoriali.`nServe un logo vettoriale: ricalcalo o esportalo come tracciati."
+            throw "This SVG only has an embedded picture (PNG/JPG), no vector shapes.`nYou need a vector logo: trace it or export it as paths."
         }
-        throw "Nell'SVG non ci sono forme vettoriali utilizzabili."
+        throw "There are no usable vector shapes in this SVG."
     }
     $warning = ''
     if ([regex]::IsMatch($svg, '<text\b', 'IgnoreCase')) {
-        $warning = "`n`nAttenzione: l'SVG contiene testo non convertito in tracciati, che verra' ignorato. In Inkscape: Tracciato > Da oggetto a tracciato; in Illustrator: Crea contorni."
+        $warning = "`n`nWarning: the SVG has text that was not converted to paths, and it will be ignored. In Inkscape: Path > Object to Path. In Illustrator: Create Outlines."
     }
 
     # stili e classi CSS non sono letti da PrusaSlicer: si tolgono e si forza il riempimento pieno
@@ -55,7 +55,7 @@ function Install-Logo([string]$Path) {
     $svg = [regex]::Replace($svg, '\s(fill|stroke)\s*=\s*("none"|''none'')', '', 'IgnoreCase')
 
     $open = [regex]::Match($svg, '<svg\b[^>]*>', 'IgnoreCase')
-    if (-not $open.Success) { throw "Il file non contiene un tag <svg> valido." }
+    if (-not $open.Success) { throw "The file has no valid <svg> tag." }
     $tag = $open.Value
 
     $viewBox = Get-Attr $tag 'viewBox'
@@ -67,11 +67,11 @@ function Install-Logo([string]$Path) {
         $vbW = Convert-SvgLength (Get-Attr $tag 'width')
         $vbH = Convert-SvgLength (Get-Attr $tag 'height')
         if (-not $vbW -or -not $vbH) {
-            throw "L'SVG non ha ne' viewBox ne' larghezza/altezza: riesportalo dal programma di grafica."
+            throw "The SVG has no viewBox and no width/height: export it again from your graphics program."
         }
         $viewBox = "0 0 $($vbW.ToString([Globalization.CultureInfo]::InvariantCulture)) $($vbH.ToString([Globalization.CultureInfo]::InvariantCulture))"
     }
-    if ($vbW -le 0 -or $vbH -le 0) { throw "Dimensioni dell'SVG non valide ($viewBox)." }
+    if ($vbW -le 0 -or $vbH -le 0) { throw "The SVG size is not valid ($viewBox)." }
     $aspect = $vbH / $vbW
 
     $cleanTag = [regex]::Replace($tag, '\s(width|height|viewBox|fill)\s*=\s*("[^"]*"|''[^'']*'')', '', 'IgnoreCase')
@@ -83,14 +83,14 @@ function Install-Logo([string]$Path) {
     # plugin installato in PrusaSlicer: se non c'e', lo si installa ora
     $installed = Find-SliceSealInstalledBundle
     if (-not $installed) {
-        Write-SliceSealLog "plugin non trovato: installazione automatica"
+        Write-SliceSealLog "plugin not found: installing it"
         & (Join-Path $PSScriptRoot 'installa.ps1') -NoShortcuts | Out-Null
         $installed = Find-SliceSealInstalledBundle
         if (-not $installed) {
-            throw "Non trovo PrusaSlicer 3 su questo PC.`nApri PrusaSlicer 3 almeno una volta, poi riprova."
+            throw "PrusaSlicer 3 was not found on this PC.`nOpen PrusaSlicer 3 at least once, then try again."
         }
     }
-    Write-SliceSealLog "plugin installato: $installed"
+    Write-SliceSealLog "installed plugin: $installed"
     $targets = @((Join-Path $script:BundleDir 'loghi'), (Join-Path $installed 'loghi'))
 
     foreach ($loghi in $targets) {
@@ -123,6 +123,6 @@ function Install-Logo([string]$Path) {
     $copy = Join-Path $sources "$name.svg"
     if ((Resolve-Path -LiteralPath $Path).Path -ne $copy) { Copy-Item -LiteralPath $Path $copy -Force }
 
-    Write-SliceSealLog "logo pronto: $name"
+    Write-SliceSealLog "logo ready: $name"
     return @{ Name = $name; Aspect = $aspect; Warning = $warning }
 }

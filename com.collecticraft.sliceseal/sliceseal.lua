@@ -26,10 +26,10 @@ M.log = log
 function M.number(value, label, min_value)
     local n = tonumber(value)
     if n == nil then
-        error(label .. ": valore non numerico", 0)
+        error(label .. ": not a number", 0)
     end
     if min_value ~= nil and n < min_value then
-        error(label .. ": deve essere almeno " .. min_value, 0)
+        error(label .. ": must be at least " .. min_value, 0)
     end
     return n
 end
@@ -79,14 +79,14 @@ local function show_error(message)
     local ok = pcall(function()
         local mesh = api.emboss_text {
             font = api.get_default_font(),
-            text = "SliceSeal - ERRORE\n" .. wrap(message, 36),
+            text = "SliceSeal - ERROR\n" .. wrap(message, 36),
             line_height = 6,
         }
         -- appoggiata sul piano: il testo di PrusaSlicer nasce sotto Z 0
         api.project:add_object { mesh = mesh, translate = { z = -mesh:bounds().min_z } }
     end)
     if not ok then
-        log("impossibile mostrare l'errore nella scena")
+        log("could not show the error in the scene")
     end
 end
 
@@ -97,7 +97,7 @@ function M.run(fn, opts)
         return
     end
     local message = tostring(err):gsub("^.-%.lua:%d+: ", "")
-    log("ERRORE: " .. message)
+    log("ERROR: " .. message)
     show_error(message)
 end
 
@@ -112,7 +112,7 @@ function M.check_profile(profile, name)
     end
     if profile.format ~= PROFILE_FORMAT or profile.cx == nil
         or profile.depth ~= M.DEPTH or profile.wall ~= M.WALL then
-        log("profilo sezioni di " .. name .. " non aggiornato: ritrascina il modello sull'icona SliceSeal")
+        log("section profile of " .. name .. " is out of date: drop the model on the SliceSeal icon again")
         return nil
     end
     return profile
@@ -169,7 +169,7 @@ local function signature_band(o, depth, item_h)
     local lo_limit = o.band_min + depth / 2
     local hi_limit = o.band_max - depth / 2
     if hi_limit < lo_limit then
-        error(string.format("Modello troppo basso: servono almeno %.0f mm di altezza", depth + 2 * o.wall), 0)
+        error(string.format("The model is too short: it needs to be at least %.0f mm tall", depth + 2 * o.wall), 0)
     end
     local p = o.profile
     if p == nil then
@@ -197,7 +197,7 @@ local function signature_band(o, depth, item_h)
         best, best_w = best_row(j)
     end
     if best == nil then
-        error("Il modello non ha spazio per una firma: servono almeno 3 mm di materiale pieno intorno (modello cavo o troppo sottile?)", 0)
+        error("There is no room for a message in this model: it needs at least 3 mm of solid material all around (is it hollow or too thin?)", 0)
     end
     local r0, r1 = best, best
     while r0 > 1 and p.widths[r0 - 1][j] >= WIDE_BAND * best_w and row_z(r0 - 1) >= lo_limit do r0 = r0 - 1 end
@@ -241,7 +241,7 @@ local function item_centers(count, depth, item_h, o)
     local needed = (count - 1) * gap
     if hi - lo < needed then
         if hi_limit - lo_limit < needed then
-            error(string.format("%d elementi (logo + righe di testo) non entrano in altezza in questo modello: usa meno righe o togli il logo", count), 0)
+            error(string.format("%d items (logo + lines of text) do not fit in the height of this model: use fewer lines or remove the logo", count), 0)
         end
         local mid = (lo + hi) / 2
         lo = math.max(lo_limit, math.min(mid - needed / 2, hi_limit - needed))
@@ -269,7 +269,7 @@ end
 local function load_logo_index(name)
     local ok, index = pcall(require, "loghi/" .. name .. "/indice")
     if not ok or type(index) ~= "table" or index.widths == nil then
-        error("Logo '" .. name .. "' non trovato: trascina il suo SVG sull'icona 'SliceSeal - trascina qui' oppure scrivi auto", 0)
+        error("Logo '" .. name .. "' not found: drop its SVG on the 'SliceSeal - drop here' icon, or type auto", 0)
     end
     return index
 end
@@ -282,9 +282,9 @@ function M.resolve_logo(value)
     end
     local ok, default = pcall(require, "loghi/predefinito")
     if not ok or type(default) ~= "table" or type(default.name) ~= "string" or default.name == "" then
-        error("Nessun logo personale: trascina il file SVG del tuo logo sull'icona 'SliceSeal - trascina qui' sul desktop, oppure lascia vuoto il campo Logo", 0)
+        error("No logo yet: drop the SVG file of your logo on the 'SliceSeal - drop here' icon on your desktop, or leave the Logo field empty", 0)
     end
-    log("logo automatico: " .. default.name)
+    log("automatic logo: " .. default.name)
     return default.name
 end
 
@@ -292,7 +292,7 @@ local function logo_mesh(name, nominal)
     local mesh = api.emboss_svg(string.format("loghi/%s/w%03d.svg", name, nominal), M.DEPTH)
     local m = measure(mesh)
     if m.w <= 0 or m.h <= 0 or m.t <= 0 then
-        error("Impossibile leggere il logo '" .. name .. "': l'SVG deve avere forme piene", 0)
+        error("Could not read the logo '" .. name .. "': the SVG needs filled shapes", 0)
     end
     return m
 end
@@ -311,13 +311,13 @@ local function build_logo(name, requested, z, o)
             local ok, center = fits(o, m.w, m.h, z)
             if ok then
                 if nominal < requested then
-                    log(string.format("logo ridotto da %.0f a %d mm per stare nel modello", requested, nominal))
+                    log(string.format("logo reduced from %.0f to %d mm to fit the model", requested, nominal))
                 end
                 return m, center
             end
         end
     end
-    error(string.format("Il logo non entra in questo modello nemmeno alla misura minima (%d mm): il modello e' troppo piccolo o sottile. Lascia vuoto il campo Logo per firmare solo con il testo", widths[1]), 0)
+    error(string.format("The logo does not fit in this model, even at the smallest size (%d mm): the model is too small or thin. Leave the Logo field empty to hide only the text", widths[1]), 0)
 end
 
 ---------------------------------------------------------------------------
@@ -374,7 +374,7 @@ function M.build(o)
     local logo = M.resolve_logo(o.logo)
     local count = #lines + (logo ~= "" and 1 or 0)
     if count == 0 then
-        error("Niente da inserire: scrivi un testo o indica un logo", 0)
+        error("Nothing to hide: type a message or choose a logo", 0)
     end
 
     -- altezza (in Y) dell'elemento piu' alto, per scegliere la zona del modello abbastanza larga
@@ -390,7 +390,7 @@ function M.build(o)
     if logo ~= "" then
         local m, center = build_logo(logo, o.logo_width, centers[k], o)
         add_item(volumes, m, center, centers[k])
-        log(string.format("logo '%s': %.1f x %.1f mm a Z %.1f mm", logo, m.w, m.h, centers[k]))
+        log(string.format("logo '%s': %.1f x %.1f mm at Z %.1f mm", logo, m.w, m.h, centers[k]))
         k = k + 1
     end
 
@@ -402,7 +402,7 @@ function M.build(o)
             for i, line in ipairs(lines) do
                 local m = measure(api.emboss_text { font = font, text = line, line_height = lh })
                 if m.w <= 0 or m.h <= 0 or m.t <= 0 then
-                    error("Impossibile generare la riga '" .. line .. "'", 0)
+                    error("Could not create the line '" .. line .. "'", 0)
                 end
                 out[i] = m
             end
@@ -427,20 +427,20 @@ function M.build(o)
             iterations = iterations + 1
         end
         if f < 0.999 then
-            error("Il testo non entra nel modello: accorcia le righe, usa meno righe o riduci l'altezza del carattere", 0)
+            error("The text does not fit in the model: make the lines shorter, use fewer lines or reduce the letter height", 0)
         end
         if line_height < o.line_height then
-            log(string.format("altezza carattere ridotta da %.1f a %.1f mm", o.line_height, line_height))
+            log(string.format("letter height reduced from %.1f to %.1f mm", o.line_height, line_height))
         end
         for i, m in ipairs(meshes) do
             local z = centers[k + i - 1]
             local _, center = fits(o, m.w, m.h, z)
             local copies = add_item(volumes, m, center, z)
-            log(string.format("riga %d '%s': %.1f x %.1f mm a Z %.1f mm (%d strati)", i, lines[i], m.w, m.h, z, copies))
+            log(string.format("line %d '%s': %.1f x %.1f mm at Z %.1f mm (%d copies)", i, lines[i], m.w, m.h, z, copies))
         end
     end
 
-    log(string.format("firma pronta: %d elementi, %d volumi negativi", count, #volumes))
+    log(string.format("message ready: %d items, %d negative volumes", count, #volumes))
     return volumes
 end
 

@@ -1,14 +1,14 @@
 info = {
     id = "firma",
     type = "project.plugin",
-    title = "SliceSeal - Firma modello STL",
-    menu = "SliceSeal/Firma modello STL",
+    title = "SliceSeal - Hide a message in your model",
+    menu = "SliceSeal/Hide a message in your model",
     params = {
-        { name = "file",        label = "Modello (auto = ultimo trascinato)", type = "string", default = "auto" },
-        { name = "text",        label = "Testo (| = nuova riga)",        type = "string", default = "by Your Name" },
-        { name = "logo",        label = "Logo (auto = il tuo logo, vuoto = nessuno)", type = "string", default = "auto" },
-        { name = "logo_width",  label = "Larghezza logo [mm]",           type = "float",  default = 60 },
-        { name = "line_height", label = "Altezza carattere [mm]",        type = "float",  default = 15 },
+        { name = "file",        label = "Model (auto = last one dropped)", type = "string", default = "auto" },
+        { name = "text",        label = "Message (| = new line)",        type = "string", default = "by Your Name" },
+        { name = "logo",        label = "Logo (auto = yours, empty = none)", type = "string", default = "auto" },
+        { name = "logo_width",  label = "Logo width [mm]",           type = "float",  default = 60 },
+        { name = "line_height", label = "Letter height [mm]",        type = "float",  default = 15 },
     }
 }
 
@@ -22,9 +22,9 @@ local function load_profile(tn, stl_file)
             return profile
         end
     else
-            tn.log("nessun profilo sezioni per " .. stl_file .. ": trascina il modello sull'icona SliceSeal")
+            tn.log("no section profile for " .. stl_file .. ": drop the model on the SliceSeal icon")
     end
-    tn.log("uso un margine prudente: firma centrata, al massimo il 60% dell'ingombro")
+    tn.log("using a safe margin: message centered, at most 60% of the model size")
     return nil
 end
 
@@ -43,9 +43,9 @@ local function resolve_model(tn, value)
     if file == "" or file:lower() == "auto" then
         local ok, active = pcall(require, "modelli/attivo")
         if not ok or type(active) ~= "table" or type(active.file) ~= "string" or active.file == "" then
-            error("Nessun modello: trascina il file STL (o il progetto .3mf salvato da PrusaSlicer) sull'icona 'SliceSeal - trascina qui' sul desktop", 0)
+            error("No model yet: drop the STL file (or the .3mf project saved from PrusaSlicer) on the 'SliceSeal - drop here' icon on your desktop", 0)
         end
-        tn.log("modello automatico: " .. active.file)
+        tn.log("automatic model: " .. active.file)
         return active.file
     end
     if not file:lower():match("%.stl$") then
@@ -63,8 +63,8 @@ local function sign(opts)
     local ok, model = pcall(api.load_stl, "modelli/" .. file)
     if not ok then
         local list = available_models()
-        error("Modello '" .. file .. "' non trovato. Trascinalo sull'icona 'SliceSeal - trascina qui' e lascia auto"
-            .. (list and (". Disponibili: " .. list) or ""), 0)
+        error("Model '" .. file .. "' not found. Drop it on the 'SliceSeal - drop here' icon and leave auto"
+            .. (list and (". Available: " .. list) or ""), 0)
     end
     local b = model:bounds()
     local height = b.max_z - b.min_z
@@ -74,9 +74,9 @@ local function sign(opts)
     -- coordinate dell'oggetto: X/Y restano quelle dell'STL, Z parte da 0.
     local volumes = tn.build {
         text = opts.text,
-        line_height = tn.number(opts.line_height, "Altezza carattere", 1),
+        line_height = tn.number(opts.line_height, "Letter height", 1),
         logo = opts.logo,
-        logo_width = tn.number(opts.logo_width, "Larghezza logo", 5),
+        logo_width = tn.number(opts.logo_width, "Logo width", 5),
         center = { x = (b.min_x + b.max_x) / 2, y = (b.min_y + b.max_y) / 2 },
         origin = { x = b.min_x, y = b.min_y },
         band_min = tn.WALL,
