@@ -1,0 +1,18 @@
+node_modules/
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Your models, projects and signed files stay on your computer
+com.collecticraft.sliceseal/modelli/
+*.3mf
+*.stl
+
+# Your logos too: only the test logo is in the repo
+com.collecticraft.sliceseal/loghi/*
+!com.collecticraft.sliceseal/loghi/logo_prova/
+loghi/*
+!loghi/logo_prova.svg
+.installazione.json

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Logo DI PROVA (asimmetrico, per verificare orientamento e dimensioni). Sostituire con il logo Collecticraft. -->
+<svg width="120mm" height="60mm" viewBox="0 0 200 100" fill="#000000" xmlns="http://www.w3.org/2000/svg">
+  <!-- "C": anello aperto a destra -->
+  <path fill="#000" fill-rule="evenodd"
+        d="M70 10 A40 40 0 1 0 70 90 L70 72 A22 22 0 1 1 70 28 Z"/>
+  <!-- freccia verso destra -->
+  <path fill="#000" d="M95 40 L150 40 L150 22 L192 50 L150 78 L150 60 L95 60 Z"/>
+  <!-- quadratino in alto a sinistra: indica il verso di lettura -->
+  <rect x="2" y="2" width="16" height="16" fill="#000"/>
+</svg>

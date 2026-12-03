@@ -1,0 +1,1 @@
+{ "name": "sliceseal-test", "private": true, "dependencies": { "fengari": "^0.1.4" } }
